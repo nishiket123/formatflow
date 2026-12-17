@@ -72,6 +72,7 @@ def _environment_integer(name: str, default: int, minimum: int, maximum: int) ->
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_FILE = ROOT_DIR / "frontend" / "index.html"
+GOOGLE_VERIFICATION_FILE = ROOT_DIR / "googleb0606aacb1a6286c.html"
 UPLOAD_ROOT = Path(
     os.environ.get("FORMATFLOW_TEMP_DIR")
     or str(Path(tempfile.gettempdir()) / "formatflow")
@@ -223,10 +224,8 @@ def home():
 
 @app.get("/googleb0606aacb1a6286c.html")
 def google_site_verification_file():
-    return Response(
-        "google-site-verification: googleb0606aacb1a6286c.html",
-        mimetype="text/html",
-    )
+    verification_text = GOOGLE_VERIFICATION_FILE.read_text(encoding="utf-8").rstrip("\r\n")
+    return Response(verification_text, mimetype="text/html")
 
 
 @app.get("/robots.txt")

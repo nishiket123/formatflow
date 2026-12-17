@@ -21,6 +21,7 @@ RUN python -m pip install --no-cache-dir -r backend/requirements.txt
 
 COPY backend/ ./backend/
 COPY frontend/ ./frontend/
+COPY googleb0606aacb1a6286c.html ./googleb0606aacb1a6286c.html
 
 RUN groupadd --system --gid 10001 formatflow \
     && useradd --system --uid 10001 --gid formatflow \
