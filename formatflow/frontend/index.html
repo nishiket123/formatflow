@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fc">
+  <meta name="description" content="Convert, organize, and download documents, images, spreadsheets, and PDFs with FormatFlow.">
+  <title>FormatFlow — Every format, one workspace</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #172d3a;
+      background: #f4f7f9;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #172d3a;
+      --muted: #647584;
+      --line: #dce5eb;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 14% 0%, #e8e6ff 0, transparent 34rem),
+        radial-gradient(ellipse at 100% 30%, #e7f5ff 0, transparent 28rem),
+        #f6f7fc;
+    }
+    button, select { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .shell { width: min(100% - 48px, 960px); margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 24px 0; }
+    .brand { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; font-size: 16px; font-weight: 780; letter-spacing: -.035em; }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 13px; color: white; background: linear-gradient(145deg, #8274ff, #5947db); box-shadow: 0 6px 15px #6756e744; }
+    .header-note { display: flex; align-items: center; gap: 9px; padding: 9px 13px; border: 1px solid #e6e8f1; border-radius: 99px; color: #686e84; background: #ffffffa8; font-size: 12px; font-weight: 600; }
+    .header-note::before { width: 7px; height: 7px; border-radius: 50%; background: #43b98a; box-shadow: 0 0 0 4px #43b98a1c; content: ""; }
+    main { padding: clamp(38px, 7vh, 66px) 0 54px; }
+    .intro { max-width: 700px; margin: 0 auto 30px; text-align: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid #e5e1ff; border-radius: 99px; color: #6355df; background: #f1efff; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow::before { width: 6px; height: 6px; border-radius: 50%; background: #7669ee; content: ""; }
+    h1 { margin: 18px 0 12px; color: var(--ink); font-size: clamp(40px, 6vw, 62px); font-weight: 780; letter-spacing: -.065em; line-height: 1.02; }
+    h1 span { color: #6558e4; }
+    .intro p { max-width: 590px; margin: 0 auto; color: var(--muted); font-size: 15px; line-height: 1.75; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 690px; margin: 0 auto 27px; padding: 0; list-style: none; }
+    .steps li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 11px 13px; border: 1px solid #e8e8f1; border-radius: 12px; background: #ffffffa8; }
+    .step-number { display: grid; flex: 0 0 27px; width: 27px; height: 27px; place-items: center; border-radius: 9px; color: #5d50d7; background: #efedff; font-size: 12px; font-weight: 800; }
+    .steps strong, .steps small { display: block; }
+    .steps strong { overflow: hidden; color: #3b3e58; font-size: 11px; font-weight: 720; text-overflow: ellipsis; white-space: nowrap; }
+    .steps small { margin-top: 2px; color: #888da1; font-size: 10px; }
+    .card { padding: clamp(18px, 3vw, 28px); border: 1px solid #e8e9f1; border-radius: 23px; background: #fff; box-shadow: 0 22px 65px #34365e12, 0 3px 12px #34365e08; }
+    .drop-zone { display: grid; min-height: 242px; padding: 28px; place-items: center; border: 1.5px dashed #cbc9e5; border-radius: 17px; background: linear-gradient(145deg, #fbfaff, #f8faff); text-align: center; transition: border-color .18s, background .18s, transform .18s; }
+    .drop-zone:hover { border-color: #9c92ed; background: linear-gradient(145deg, #f8f6ff, #f5f9ff); }
+    .drop-zone:focus-visible { outline: 3px solid #aea6ff; outline-offset: 3px; }
+    .drop-zone.dragging { transform: scale(1.005); border-color: #6658e8; background: #f0efff; }
+    .drop-zone.is-disabled { opacity: .65; cursor: progress; }
+    .upload-icon { display: grid; width: 58px; height: 58px; margin: 0 auto 16px; place-items: center; border: 1px solid #e8e5ff; border-radius: 18px; color: #6658e8; background: linear-gradient(145deg, #f0edff, #f7f5ff); box-shadow: 0 7px 18px #6658e81b; }
+    .drop-zone.dragging .upload-icon { transform: translateY(-3px) scale(1.06); box-shadow: 0 11px 24px #6658e83a; }
+    .upload-icon { transition: transform .18s, box-shadow .18s; }
+    .drop-zone h2 { margin: 0 0 7px; color: #252741; font-size: 18px; font-weight: 720; letter-spacing: -.035em; }
+    .drop-zone p { margin: 0; color: #7e8399; font-size: 13px; line-height: 1.65; }
+    .browse { display: inline-block; min-height: 44px; margin: 15px 0 0; padding: 10px 17px; border: 0; border-radius: 10px; color: #fff; background: linear-gradient(135deg, #7668f0, #5c4cda); box-shadow: 0 5px 13px #6658e833; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+    .browse:disabled { opacity: .55; cursor: progress; }
+    .browse:hover, .convert:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 18px #6658e83b; }
+    .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .selection { display: none; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 13px 15px; border: 1px solid #e8e9f1; border-radius: 12px; background: #fbfbfe; }
+    .selection.visible { display: flex; }
+    .file-info { min-width: 0; }
+    .file-name { overflow: hidden; color: #30324b; font-size: 14px; font-weight: 680; text-overflow: ellipsis; white-space: nowrap; }
+    .file-size { margin-top: 3px; color: #858aa0; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .remove { flex: 0 0 auto; min-height: 44px; padding: 7px 12px; border: 1px solid #e6e7ef; border-radius: 8px; color: #737991; background: #fff; font-size: 12px; cursor: pointer; }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+    .field label, .field-label { display: block; margin-bottom: 8px; color: #626881; font-size: 12px; font-weight: 700; }
+    select { width: 100%; height: 46px; padding: 0 13px; border: 1px solid #e2e4ed; border-radius: 10px; color: #30334e; background: #fff; outline: none; transition: border-color .15s, box-shadow .15s; }
+    select:focus { border-color: #8d82ee; box-shadow: 0 0 0 3px #8d82ee20; }
+    select:disabled { color: #9297a7; background: #f8f8fb; }
+    .format-pills { display: flex; min-height: 46px; flex-wrap: wrap; align-content: flex-start; gap: 8px; }
+    .format-empty { display: flex; align-items: center; min-height: 46px; color: #989caf; font-size: 13px; }
+    .format-pill { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid #e4e5ef; border-radius: 10px; color: #646a82; background: #fff; font-size: 11px; font-weight: 750; cursor: pointer; transition: border-color .15s, background .15s, color .15s, transform .15s; }
+    .format-pill:hover { transform: translateY(-1px); border-color: #bcb5f2; color: #5143cc; }
+    .format-pill[aria-pressed="true"] { border-color: #b9b1ff; color: #5143cc; background: #f2f0ff; box-shadow: inset 0 0 0 1px #e6e2ff; }
+    .format-badge { display: grid; min-width: 29px; height: 25px; padding: 0 4px; place-items: center; border-radius: 6px; color: #6558db; background: #eae8ff; font-size: 8px; font-weight: 850; letter-spacing: -.02em; }
+    .convert { width: 100%; min-height: 50px; margin-top: 20px; border: 0; border-radius: 11px; color: #fff; background: linear-gradient(115deg, #7567ed, #5949d2); box-shadow: 0 7px 18px #6658e82e; font-weight: 740; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
+    .convert:disabled { color: #999eaf; background: #e8e9f0; box-shadow: none; cursor: not-allowed; }
+    :focus-visible { outline: 3px solid #aba3ff; outline-offset: 3px; }
+    .status { min-height: 22px; margin-top: 13px; color: #687087; font-size: 13px; text-align: center; }
+    .status.error { color: #b8324b; }
+    .status.success { color: #17845f; }
+    .features { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+    .features span { padding: 8px 11px; border: 1px solid #e7e8f0; border-radius: 99px; color: #777d92; background: #ffffffa8; font-size: 11px; font-weight: 600; }
+    .features span::before { content: "✓"; margin-right: 6px; color: #33a67a; font-weight: 800; }
+    .tabs { display: flex; justify-content: center; gap: 5px; width: fit-content; max-width: 100%; margin: 0 auto 17px; padding: 5px; border: 1px solid #e8e8f0; border-radius: 13px; background: #ffffffb8; box-shadow: 0 4px 16px #30304a0a; }
+    .tab { min-height: 44px; padding: 10px 17px; border: 0; border-radius: 9px; color: #72778d; background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; transition: color .15s, background .15s, box-shadow .15s; }
+    .tab:hover:not(.active) { color: #42455f; background: #f5f5fa; }
+    .tab.active { color: #5446d1; background: #f0efff; box-shadow: inset 0 0 0 1px #e4e0ff; }
+    .panel[hidden] { display: none; }
+    .batch-drop { min-height: 170px; }
+    .file-list { display: grid; gap: 7px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .file-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid #e8e9f1; border-radius: 9px; color: #4e536d; background: #fcfcfe; font-size: 12px; }
+    .batch-queue:empty { display: none; }
+    .file-list .queue-row { display: grid; grid-template-columns: minmax(150px, 1.1fr) minmax(220px, 1.5fr) auto 38px; align-items: center; gap: 9px 12px; padding: 12px; border: 1px solid #e8e9f1; border-radius: 12px; background: #fdfdff; }
+    .queue-file { display: flex; min-width: 0; align-items: center; gap: 10px; }
+    .queue-file-badge { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border: 1px solid #e7e4ff; border-radius: 10px; color: #6558db; background: #f1efff; font-size: 8px; font-weight: 850; }
+    .queue-file-info { min-width: 0; }
+    .queue-file-name { overflow: hidden; color: #383b54; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .queue-file-meta { margin-top: 3px; color: #888da1; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .queue-formats { display: flex; flex-wrap: wrap; gap: 5px; }
+    .queue-formats .format-pill { min-height: 44px; gap: 5px; padding: 4px 7px; border-radius: 8px; font-size: 9px; }
+    .queue-formats .format-badge { min-width: 23px; height: 21px; font-size: 7px; }
+    .queue-state { display: inline-flex; align-items: center; gap: 6px; color: #72788e; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .queue-state::before { width: 7px; height: 7px; border-radius: 50%; background: #48ae84; content: ""; }
+    .queue-state[data-state="queued"]::before { background: #e0a838; }
+    .queue-state[data-state="converting"]::before { background: #6658e8; box-shadow: 0 0 0 4px #6658e81b; }
+    .queue-state[data-state="done"]::before { background: #35a879; }
+    .queue-state[data-state="error"] { color: #b8324b; }
+    .queue-state[data-state="error"]::before { background: #c5445b; }
+    .queue-remove { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid #e8e9f1; border-radius: 9px; color: #7d8296; background: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+    .queue-remove:hover:not(:disabled) { border-color: #f0c4cb; color: #b8324b; background: #fff7f8; }
+    .queue-remove:disabled { opacity: .6; cursor: not-allowed; }
+    .queue-progress { grid-column: 1 / -1; width: 100%; height: 5px; margin: 0; accent-color: #6658e8; }
+    .batch-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; color: #555b73; font-size: 12px; }
+    .batch-summary strong { font-variant-numeric: tabular-nums; }
+    .batch-summary span { color: #898ea2; font-size: 11px; }
+    .helper { margin: 12px 0 0; color: #858aa0; font-size: 12px; line-height: 1.6; }
+    .tool-select { margin-bottom: 16px; }
+    .job-track { margin-top: 15px; padding: 14px; border: 1px solid #e7e6f3; border-radius: 12px; background: #fbfaff; }
+    .job-track[hidden] { display: none; }
+    .progress-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: #687087; font-size: 12px; }
+    .progress-label strong { font-variant-numeric: tabular-nums; }
+    progress { width: 100%; height: 8px; accent-color: #6658e8; }
+    .job-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+    .job-action { min-height: 44px; padding: 8px 12px; border: 1px solid #e2e4ed; border-radius: 8px; color: #596078; background: #fff; font-size: 12px; cursor: pointer; }
+    .job-action:disabled { opacity: .6; cursor: wait; }
+    .job-action[hidden] { display: none; }
+    footer { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 0 25px; color: #858ba0; font-size: 11px; text-align: center; }
+    .privacy-check { display: inline-grid; width: 17px; height: 17px; place-items: center; border: 1px solid #d5efe4; border-radius: 50%; color: #25966c; background: #effaf5; font-size: 10px; font-weight: 800; }
+    .image-size-options { grid-column: 1 / -1; padding: 15px; border: 1px solid #dce5eb; border-radius: 12px; background: #f8fafb; }
+    .image-size-options[hidden] { display: none; }
+    .dimensions-heading { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: #273f4e; font-size: 12px; font-weight: 750; }
+    .optional-tag { padding: 3px 7px; border-radius: 99px; color: #687986; background: #eaf0f3; font-size: 9px; font-weight: 700; }
+    .dimension-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .dimension-field { display: grid; gap: 6px; color: #60717e; font-size: 11px; font-weight: 700; }
+    .dimension-field input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #d5dfe6; border-radius: 9px; color: #203847; background: #fff; font: inherit; font-size: 13px; }
+    .dimension-field input:focus { border-color: #7a9bdd; outline: 3px solid #2563eb1c; }
+    .aspect-control { display: inline-flex; min-height: 44px; align-items: center; gap: 9px; margin-top: 9px; color: #415665; font-size: 11px; font-weight: 650; cursor: pointer; }
+    .aspect-control input { width: 16px; height: 16px; margin: 0; accent-color: #2563eb; }
+    .dimension-help { margin: 2px 0 0; color: #71818d; font-size: 11px; line-height: 1.5; }
+    body {
+      background:
+        radial-gradient(ellipse at 12% 0%, #e9f0fa 0, transparent 34rem),
+        radial-gradient(ellipse at 100% 30%, #edf3fa 0, transparent 28rem),
+        #f4f7f9;
+    }
+    .brand-mark { background: linear-gradient(145deg, #376bc8, #173f82); box-shadow: 0 6px 15px #1d4ed82e; }
+    .header-note { border-color: #d9e7e4; color: #4e6a66; background: #fbfdfc; }
+    .header-note::before { background: #268a73; box-shadow: 0 0 0 4px #268a731c; }
+    .eyebrow { border-color: #d6e2f5; color: #28559a; background: #edf3fc; }
+    .eyebrow::before { background: #376bc8; }
+    h1 span { color: #2459b5; }
+    .step-number { color: #28559a; background: #eaf1fb; }
+    .drop-zone { border-color: #c9d7de; background: linear-gradient(145deg, #fbfcfd, #f5f8fa); }
+    .drop-zone:hover { border-color: #93abd1; background: linear-gradient(145deg, #f2f6fc, #f4f8fa); }
+    .drop-zone.dragging { border-color: #2563eb; background: #eef4ff; }
+    .drop-zone:focus-visible { outline-color: #7a9bdd; }
+    .upload-icon { border-color: #d6e2f5; color: #285db4; background: linear-gradient(145deg, #e8f0fc, #f5f8fd); box-shadow: 0 7px 18px #2563eb18; }
+    .drop-zone.dragging .upload-icon { box-shadow: 0 11px 24px #2563eb30; }
+    .browse, .convert:not(:disabled) { background: linear-gradient(115deg, #376bc8, #1d4fb2); box-shadow: 0 6px 16px #1d4ed826; }
+    .browse:hover, .convert:hover:not(:disabled) { box-shadow: 0 8px 18px #1d4ed833; }
+    select:focus { border-color: #7a9bdd; box-shadow: 0 0 0 3px #2563eb1c; }
+    .format-pill:hover { border-color: #b7c9e8; color: #24559f; }
+    .format-pill[aria-pressed="true"] { border-color: #b7c9e8; color: #24559f; background: #eff4fc; box-shadow: inset 0 0 0 1px #dfe9f8; }
+    .format-badge { color: #28559a; background: #e8effb; }
+    :focus-visible { outline-color: #7a9bdd; }
+    .tabs { border-color: #dfe7ec; background: #ffffffd9; }
+    .tab.active { color: #24559f; background: #edf3fc; box-shadow: inset 0 0 0 1px #dce7f7; }
+    .queue-file-badge { border-color: #dce6f5; color: #28559a; background: #eff4fc; }
+    .queue-state[data-state="converting"]::before { background: #2563eb; box-shadow: 0 0 0 4px #2563eb1b; }
+    .queue-progress, progress { accent-color: #2563eb; }
+    .job-track { border-color: #dfe7f2; background: #f8fafd; }
+    .privacy-check { border-color: #d1e8df; color: #207d68; background: #edf7f3; }
+    .features span::before { color: #268a73; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 28px, 960px); }
+      header { padding: 18px 0; }
+      .header-note { padding: 8px 10px; font-size: 10px; }
+      main { padding-top: 36px; }
+      .intro { margin-bottom: 24px; }
+      h1 { font-size: clamp(38px, 11vw, 52px); }
+      .intro p { font-size: 14px; }
+      .steps { gap: 6px; margin-bottom: 20px; }
+      .steps li { align-items: flex-start; gap: 6px; padding: 8px 7px; border-radius: 10px; }
+      .step-number { flex-basis: 22px; width: 22px; height: 22px; border-radius: 7px; font-size: 10px; }
+      .steps strong { font-size: 9px; }
+      .steps small { font-size: 8px; line-height: 1.35; }
+      .card { padding: 15px; border-radius: 18px; }
+      .drop-zone { min-height: 220px; padding: 18px; }
+      .options { grid-template-columns: 1fr; gap: 12px; }
+      .image-size-options { grid-column: 1; }
+      .tabs { flex-wrap: wrap; }
+      .tab { padding: 9px 12px; font-size: 11px; }
+      .format-pills { gap: 6px; }
+      .format-pill { min-height: 44px; }
+      .file-list .queue-row { grid-template-columns: minmax(0, 1fr) auto 44px; gap: 8px; padding: 10px; }
+      .queue-file { grid-column: 1 / 2; }
+      .queue-state { grid-column: 2 / 3; grid-row: 1; }
+      .queue-remove { grid-column: 3 / 4; grid-row: 1; }
+      .queue-formats { grid-column: 1 / -1; }
+      .queue-progress { grid-column: 1 / -1; }
+      .batch-summary { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .features { gap: 7px; }
+      .features span { padding: 7px 9px; font-size: 10px; }
+      .job-actions { flex-wrap: wrap; }
+      .job-action { flex: 1 1 auto; }
+    }
+    @media (max-width: 380px) {
+      .header-note { display: none; }
+      .tabs { width: 100%; }
+      .tab { flex: 1; padding-inline: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="/" aria-label="FormatFlow home">
+        <span class="brand-mark" aria-hidden="true">F</span><span>FormatFlow</span>
+      </a>
+      <span class="header-note">Private by design</span>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">Convert · organize · export</div>
+        <h1>One workspace.<br><span>Every format.</span></h1>
+        <p>Turn documents, images, spreadsheets, and PDFs into the formats you need — with a clean, simple workflow.</p>
+      </section>
+      <ol class="steps" aria-label="How FormatFlow works">
+        <li><span class="step-number">1</span><span><strong>Add your file</strong><small>Choose or drop it in</small></span></li>
+        <li><span class="step-number">2</span><span><strong>Pick a format</strong><small>See compatible options</small></span></li>
+        <li><span class="step-number">3</span><span><strong>Get your file</strong><small>Download when it’s ready</small></span></li>
+      </ol>
+      <nav class="tabs" role="tablist" aria-label="Conversion tools">
+        <button class="tab active" id="convert-tab" type="button" role="tab" data-panel="convert-panel" aria-controls="convert-panel" aria-selected="true" tabindex="0">Convert a file</button>
+        <button class="tab" id="batch-tab" type="button" role="tab" data-panel="batch-panel" aria-controls="batch-panel" aria-selected="false" tabindex="-1">Batch convert</button>
+        <button class="tab" id="pdf-tab" type="button" role="tab" data-panel="pdf-panel" aria-controls="pdf-panel" aria-selected="false" tabindex="-1">PDF tools</button>
+      </nav>
+      <section class="card panel" id="convert-panel" role="tabpanel" aria-labelledby="convert-tab" tabindex="0">
+        <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Choose a file or drop it here">
+          <div>
+            <div class="upload-icon" aria-hidden="true">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h2>Drag and drop your file here</h2>
+            <p>PDF, Word, images, CSV, Excel, JSON or XML · Up to 50 MB</p>
+            <button type="button" class="browse" id="browse">Choose a file</button>
+            <input class="file-input" id="file-input" type="file" accept=".pdf,.docx,.bmp,.gif,.jpeg,.jpg,.png,.tif,.tiff,.webp,.csv,.xlsx,.json,.xml" aria-label="Choose a file">
+          </div>
+        </div>
+        <div class="selection" id="selection">
+          <div class="file-info"><div class="file-name" id="file-name"></div><div class="file-size" id="file-size"></div></div>
+          <button type="button" class="remove" id="remove" aria-label="Remove selected file">Remove</button>
+        </div>
+        <div class="options">
+          <div class="field"><label for="source-format">From this format</label><select id="source-format" disabled><option>Select a file first</option></select></div>
+          <div class="field"><span class="field-label">Convert to</span><div class="format-pills" id="target-format" role="group" aria-label="Choose an output format"><span class="format-empty">Choose a file first</span></div></div>
+        </div>
+        <section class="image-size-options" id="image-size-options" aria-label="Optional image dimensions" hidden>
+          <div class="dimensions-heading"><span>Image dimensions</span><span class="optional-tag">Optional</span></div>
+          <div class="dimension-grid">
+            <label class="dimension-field" for="image-width">Width (pixels)<input id="image-width" type="number" min="1" max="10000" inputmode="numeric" placeholder="Keep original"></label>
+            <label class="dimension-field" for="image-height">Height (pixels)<input id="image-height" type="number" min="1" max="10000" inputmode="numeric" placeholder="Keep original"></label>
+          </div>
+          <label class="aspect-control"><input id="keep-aspect-ratio" type="checkbox" checked>Keep aspect ratio</label>
+          <p class="dimension-help">Enter one side to scale proportionally. With both sides set, the image fits within those dimensions.</p>
+        </section>
+        <button type="button" class="convert" id="convert" disabled>Convert file</button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <div class="job-track" id="convert-job-track" hidden>
+          <div class="progress-label"><span id="convert-job-label">Queued</span><strong id="convert-job-percent">0%</strong></div>
+          <progress id="convert-job-progress" max="100" value="0" aria-label="Conversion progress"></progress>
+          <div class="job-actions"><button class="job-action" id="convert-job-download" type="button" hidden>Download again</button><button class="job-action" id="convert-job-cancel" type="button">Cancel queued job</button><button class="job-action" id="convert-job-retry" type="button" hidden>Retry</button></div>
+        </div>
+      </section>
+      <section class="card panel" id="batch-panel" role="tabpanel" aria-labelledby="batch-tab" tabindex="0" hidden>
+        <div class="drop-zone batch-drop" id="batch-drop" role="button" tabindex="0" aria-label="Choose or drop files for batch conversion">
+          <div>
+            <div class="upload-icon" aria-hidden="true">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h2>Drop files to convert as a batch</h2>
+            <p>Up to 5 files (3 PDFs), 50 MB each · 100 MB total</p>
+            <button type="button" class="browse" id="batch-browse">Choose files</button>
+            <input class="file-input" id="batch-input" type="file" multiple accept=".pdf,.docx,.bmp,.gif,.jpeg,.jpg,.png,.tif,.tiff,.webp,.csv,.xlsx,.json,.xml" aria-label="Choose files for batch conversion">
+          </div>
+        </div>
+        <ul class="file-list batch-queue" id="batch-list" aria-label="Batch conversion queue"></ul>
+        <div class="batch-summary"><strong id="batch-count">No files selected yet</strong><span>Choose a different output format in any row.</span></div>
+        <button type="button" class="convert" id="batch-convert" disabled>Convert and download ZIP</button>
+        <div class="status" id="batch-status" role="status" aria-live="polite"></div>
+        <div class="job-track" id="batch-job-track" hidden>
+          <div class="progress-label"><span id="batch-job-label">Queued</span><strong id="batch-job-percent">0%</strong></div>
+          <progress id="batch-job-progress" max="100" value="0" aria-label="Batch conversion progress"></progress>
+          <div class="job-actions"><button class="job-action" id="batch-job-download" type="button" hidden>Download again</button><button class="job-action" id="batch-job-cancel" type="button">Cancel queued job</button><button class="job-action" id="batch-job-retry" type="button" hidden>Retry</button></div>
+        </div>
+      </section>
+      <section class="card panel" id="pdf-panel" role="tabpanel" aria-labelledby="pdf-tab" tabindex="0" hidden>
+        <div class="field tool-select">
+          <label for="pdf-action">PDF operation</label>
+          <select id="pdf-action">
+            <option value="merge">Merge PDFs</option>
+            <option value="split">Split into pages</option>
+            <option value="compress">Compress PDF</option>
+          </select>
+        </div>
+        <div class="drop-zone batch-drop" id="pdf-drop" role="button" tabindex="0" aria-label="Choose or drop PDF files">
+          <div>
+            <div class="upload-icon" aria-hidden="true">
+              <svg width="25" height="25" viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h2 id="pdf-prompt">Choose PDFs to merge</h2>
+            <p id="pdf-help">Select 2–20 PDF files in the order they should appear.</p>
+            <button type="button" class="browse" id="pdf-browse">Choose PDF files</button>
+            <input class="file-input" id="pdf-input" type="file" accept=".pdf,application/pdf" multiple aria-label="Choose PDF files">
+          </div>
+        </div>
+        <ul class="file-list" id="pdf-list"></ul>
+        <button type="button" class="convert" id="pdf-run" disabled>Merge PDFs</button>
+        <div class="status" id="pdf-status" role="status" aria-live="polite"></div>
+        <div class="job-track" id="pdf-job-track" hidden>
+          <div class="progress-label"><span id="pdf-job-label">Queued</span><strong id="pdf-job-percent">0%</strong></div>
+          <progress id="pdf-job-progress" max="100" value="0" aria-label="PDF operation progress"></progress>
+          <div class="job-actions"><button class="job-action" id="pdf-job-download" type="button" hidden>Download again</button><button class="job-action" id="pdf-job-cancel" type="button">Cancel queued job</button><button class="job-action" id="pdf-job-retry" type="button" hidden>Retry</button></div>
+        </div>
+        <p class="helper">PDF compression uses lossless optimization; the resulting file size depends on the PDF contents.</p>
+      </section>
+      <div class="features"><span>Free to use</span><span>No account needed</span><span>Temporary files auto-expire</span></div>
+    </main>
+    <footer><span class="privacy-check" aria-hidden="true">✓</span><span>Files are removed automatically after download or when their retention period expires.</span></footer>
+  </div>
+  <script>
+    const dropZone = document.querySelector("#drop-zone");
+    const fileInput = document.querySelector("#file-input");
+    const targetPills = document.querySelector("#target-format");
+    const sourceSelect = document.querySelector("#source-format");
+    const convertButton = document.querySelector("#convert");
+    const selection = document.querySelector("#selection");
+    const status = document.querySelector("#status");
+    const imageSizeOptions = document.querySelector("#image-size-options");
+    const imageWidth = document.querySelector("#image-width");
+    const imageHeight = document.querySelector("#image-height");
+    const keepAspectRatio = document.querySelector("#keep-aspect-ratio");
+    const maxFileBytes = 50 * 1024 * 1024;
+    const maxRequestBytes = 100 * 1024 * 1024;
+    let selectedFile = null;
+    let selectedTargetFormat = "";
+    let batchItems = [];
+    let batchLocked = false;
+    let batchSelectionVersion = 0;
+    let pdfFiles = [];
+
+    function showStatus(message, kind = "") {
+      status.textContent = message;
+      status.className = `status ${kind}`.trim();
+    }
+
+    function humanSize(bytes) {
+      return bytes < 1024 * 1024
+        ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+        : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    const tabs = Array.from(document.querySelectorAll(".tab"));
+    function activateTab(tab, moveFocus = false) {
+      tabs.forEach(item => {
+        const active = item === tab;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-selected", String(active));
+        item.tabIndex = active ? 0 : -1;
+      });
+      document.querySelectorAll(".panel").forEach(panel => {
+        panel.hidden = panel.id !== tab.dataset.panel;
+      });
+      if (moveFocus) tab.focus();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => {
+        activateTab(tab);
+      });
+      tab.addEventListener("keydown", event => {
+        let nextIndex = index;
+        if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        activateTab(tabs[nextIndex], true);
+      });
+    });
+
+    function renderFiles(list, files) {
+      list.replaceChildren(...files.map(file => {
+        const item = document.createElement("li");
+        const name = document.createElement("span");
+        const size = document.createElement("span");
+        name.textContent = file.name;
+        size.textContent = humanSize(file.size);
+        item.append(name, size);
+        return item;
+      }));
+    }
+
+    function bindDropZone(zone, onFiles) {
+      let dragDepth = 0;
+      zone.addEventListener("dragenter", event => {
+        event.preventDefault();
+        dragDepth += 1;
+        zone.classList.add("dragging");
+      });
+      zone.addEventListener("dragover", event => {
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        zone.classList.add("dragging");
+      });
+      zone.addEventListener("dragleave", event => {
+        event.preventDefault();
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) zone.classList.remove("dragging");
+      });
+      zone.addEventListener("drop", event => {
+        event.preventDefault();
+        dragDepth = 0;
+        zone.classList.remove("dragging");
+        if (event.dataTransfer.files.length) onFiles(Array.from(event.dataTransfer.files));
+      });
+    }
+
+    function makeFormatPill(format, selected, onSelect) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "format-pill";
+      button.dataset.format = format;
+      button.setAttribute("aria-pressed", String(selected));
+      const badge = document.createElement("span");
+      badge.className = "format-badge";
+      badge.setAttribute("aria-hidden", "true");
+      badge.title = `${format.toUpperCase()} format`;
+      const glyphs = {
+        docx: "W",
+        xlsx: "XL",
+        json: "{}",
+        xml: "<>",
+        pdf: "PDF",
+        jpeg: "JPG",
+        jpg: "JPG",
+        tiff: "TIFF",
+        tif: "TIFF"
+      };
+      badge.textContent = glyphs[format] || format.toUpperCase().slice(0, 1);
+      const label = document.createElement("span");
+      label.textContent = format.toUpperCase();
+      button.append(badge, label);
+      button.addEventListener("click", () => onSelect(format));
+      return button;
+    }
+
+    function renderTargetPills(container, formats, selected, onSelect) {
+      container.replaceChildren(...formats.map(format => makeFormatPill(
+        format,
+        format === selected,
+        value => {
+          onSelect(value);
+          container.querySelectorAll(".format-pill").forEach(button => {
+            button.setAttribute("aria-pressed", String(button.dataset.format === value));
+          });
+        }
+      )));
+    }
+
+    async function downloadResult(response, fallbackName) {
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = response.headers.get("X-Output-Filename") || fallbackName;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function apiError(response) {
+      const error = await response.json();
+      return error.detail || "The operation failed.";
+    }
+
+    function createJobUi(prefix, statusElement, button, restoreButton) {
+      return {
+        statusElement,
+        button,
+        restoreButton,
+        track: document.querySelector(`#${prefix}-job-track`),
+        label: document.querySelector(`#${prefix}-job-label`),
+        percent: document.querySelector(`#${prefix}-job-percent`),
+        progress: document.querySelector(`#${prefix}-job-progress`),
+        download: document.querySelector(`#${prefix}-job-download`),
+        cancel: document.querySelector(`#${prefix}-job-cancel`),
+        retry: document.querySelector(`#${prefix}-job-retry`)
+      };
+    }
+
+    async function startJob(formData, ui, downloadName) {
+      ui.button.disabled = true;
+      ui.track.hidden = false;
+      ui.cancel.hidden = true;
+      ui.retry.hidden = true;
+      ui.download.hidden = true;
+      ui.downloadUrl = null;
+      ui.progress.value = 0;
+      ui.percent.textContent = "0%";
+      ui.label.textContent = "Submitting";
+      ui.statusElement.textContent = "Uploading and queueing your conversion…";
+      ui.statusElement.className = "status";
+      try {
+        const response = await fetch("/api/jobs", { method: "POST", body: formData });
+        if (!response.ok) throw new Error(await apiError(response));
+        const job = await response.json();
+        await monitorJob(job.job_id, ui, downloadName);
+        return true;
+      } catch (error) {
+        ui.statusElement.textContent = error.message;
+        ui.statusElement.className = "status error";
+        ui.track.hidden = true;
+        return false;
+      } finally {
+        ui.button.textContent = ui.idleLabel;
+        ui.restoreButton();
+      }
+    }
+
+    async function monitorJob(jobId, ui, downloadName) {
+      ui.retry.hidden = true;
+      ui.download.onclick = async () => {
+        if (!ui.downloadUrl) return;
+        ui.download.disabled = true;
+        try {
+          const response = await fetch(ui.downloadUrl);
+          if (!response.ok) throw new Error(await apiError(response));
+          await downloadResult(response, downloadName);
+          ui.statusElement.textContent = "Your file is downloading again.";
+          ui.statusElement.className = "status success";
+        } catch (error) {
+          ui.statusElement.textContent = error.message;
+          ui.statusElement.className = "status error";
+        } finally {
+          ui.download.disabled = false;
+        }
+      };
+      ui.cancel.onclick = async () => {
+        ui.cancel.disabled = true;
+        try {
+          const response = await fetch(`/api/jobs/${jobId}/cancel`, { method: "POST" });
+          if (!response.ok) throw new Error(await apiError(response));
+        } catch (error) {
+          ui.statusElement.textContent = error.message;
+          ui.statusElement.className = "status error";
+        } finally {
+          ui.cancel.disabled = false;
+        }
+      };
+      ui.retry.onclick = async () => {
+        ui.retry.disabled = true;
+        ui.button.disabled = true;
+        try {
+          const response = await fetch(`/api/jobs/${jobId}/retry`, { method: "POST" });
+          if (!response.ok) throw new Error(await apiError(response));
+          const retriedJob = await response.json();
+          await monitorJob(retriedJob.job_id, ui, downloadName);
+        } catch (error) {
+          ui.statusElement.textContent = error.message;
+          ui.statusElement.className = "status error";
+        } finally {
+          ui.button.textContent = ui.idleLabel;
+          ui.restoreButton();
+          ui.retry.disabled = false;
+        }
+      };
+
+      while (true) {
+        const response = await fetch(`/api/jobs/${jobId}`);
+        if (!response.ok) throw new Error(await apiError(response));
+        const job = await response.json();
+        ui.progress.value = job.progress;
+        ui.percent.textContent = `${job.progress}%`;
+        ui.label.textContent = job.status[0].toUpperCase() + job.status.slice(1);
+        ui.cancel.hidden = !job.can_cancel;
+        if (ui.onUpdate) ui.onUpdate(job);
+
+        if (job.status === "queued") {
+          ui.statusElement.textContent = "Waiting for an available conversion worker.";
+        } else if (job.status === "running") {
+          ui.statusElement.textContent = "Conversion in progress.";
+        } else if (job.status === "succeeded") {
+          ui.downloadUrl = job.download_url;
+          const download = await fetch(ui.downloadUrl);
+          if (!download.ok) throw new Error(await apiError(download));
+          await downloadResult(download, downloadName);
+          ui.download.hidden = false;
+          ui.statusElement.textContent = "Your file is ready. Download started — you can download it again below.";
+          ui.statusElement.className = "status success";
+          ui.cancel.hidden = true;
+          ui.retry.hidden = true;
+          return;
+        } else if (job.status === "failed") {
+          ui.statusElement.textContent = job.error || "Conversion failed.";
+          ui.statusElement.className = "status error";
+          ui.retry.hidden = false;
+          ui.cancel.hidden = true;
+          ui.retry.disabled = false;
+          return;
+        } else if (job.status === "cancelled") {
+          ui.statusElement.textContent = "Job cancelled before processing started.";
+          ui.statusElement.className = "status";
+          ui.retry.hidden = false;
+          ui.cancel.hidden = true;
+          ui.retry.disabled = false;
+          return;
+        }
+        await new Promise(resolve => setTimeout(resolve, 750));
+      }
+    }
+
+    async function selectFile(file) {
+      selectedFile = file;
+      imageSizeOptions.hidden = true;
+      imageWidth.value = "";
+      imageHeight.value = "";
+      keepAspectRatio.checked = true;
+      selection.classList.add("visible");
+      document.querySelector("#file-name").textContent = file.name;
+      document.querySelector("#file-size").textContent = humanSize(file.size);
+      document.querySelector("#convert-job-track").hidden = true;
+      document.querySelector("#convert-job-download").hidden = true;
+      convertButton.disabled = true;
+      selectedTargetFormat = "";
+      sourceSelect.replaceChildren(new Option("Checking file…", ""));
+      targetPills.replaceChildren(Object.assign(document.createElement("span"), {
+        className: "format-empty",
+        textContent: "Checking formats…"
+      }));
+      showStatus("Checking this file…");
+
+      if (file.size > maxFileBytes) {
+        sourceSelect.replaceChildren(new Option("File is too large", ""));
+        targetPills.replaceChildren(Object.assign(document.createElement("span"), {
+          className: "format-empty",
+          textContent: "Choose a smaller file"
+        }));
+        showStatus(`${file.name} is over the 50 MB per-file limit.`, "error");
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/formats?filename=${encodeURIComponent(file.name)}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "This file type is not supported.");
+        sourceSelect.replaceChildren(new Option(data.source_format.toUpperCase(), data.source_format));
+        imageSizeOptions.hidden = !["bmp", "gif", "jpeg", "jpg", "png", "tif", "tiff", "webp"].includes(data.source_format);
+        selectedTargetFormat = data.target_formats[0];
+        renderTargetPills(targetPills, data.target_formats, selectedTargetFormat, format => {
+          selectedTargetFormat = format;
+          document.querySelector("#convert-job-track").hidden = true;
+          document.querySelector("#convert-job-download").hidden = true;
+          showStatus("Ready to convert. Your selected format is " + format.toUpperCase() + ".");
+        });
+        convertButton.disabled = false;
+        showStatus("Ready. Choose an output format, then convert.");
+      } catch (error) {
+        targetPills.replaceChildren(Object.assign(document.createElement("span"), {
+          className: "format-empty",
+          textContent: "No formats available"
+        }));
+        sourceSelect.replaceChildren(new Option("Unsupported", ""));
+        showStatus(error.message, "error");
+      }
+    }
+
+    document.querySelector("#browse").addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("click", event => {
+      if (event.target.closest("button")) return;
+      fileInput.click();
+    });
+    dropZone.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files[0]) selectFile(fileInput.files[0]);
+    });
+    bindDropZone(dropZone, files => selectFile(files[0]));
+    document.querySelector("#remove").addEventListener("click", () => {
+      selectedFile = null;
+      selectedTargetFormat = "";
+      fileInput.value = "";
+      imageSizeOptions.hidden = true;
+      imageWidth.value = "";
+      imageHeight.value = "";
+      keepAspectRatio.checked = true;
+      selection.classList.remove("visible");
+      sourceSelect.replaceChildren(new Option("—", ""));
+      targetPills.replaceChildren(Object.assign(document.createElement("span"), {
+        className: "format-empty",
+        textContent: "Choose a file first"
+      }));
+      sourceSelect.disabled = true;
+      convertButton.disabled = true;
+      document.querySelector("#convert-job-track").hidden = true;
+      showStatus("");
+    });
+    const convertJobUi = createJobUi("convert", status, convertButton, () => {
+      convertButton.disabled = !selectedFile || !selectedTargetFormat;
+    });
+    convertJobUi.idleLabel = "Convert file";
+    convertButton.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      if (!imageWidth.checkValidity() || !imageHeight.checkValidity()) {
+        (imageWidth.validity.valid ? imageHeight : imageWidth).reportValidity();
+        return;
+      }
+      const data = new FormData();
+      data.append("operation", "convert");
+      data.append("file", selectedFile);
+      data.append("target_format", selectedTargetFormat);
+      if (!imageSizeOptions.hidden) {
+        if (imageWidth.value) data.append("image_width", imageWidth.value);
+        if (imageHeight.value) data.append("image_height", imageHeight.value);
+        data.append("keep_aspect_ratio", String(keepAspectRatio.checked));
+      }
+      convertButton.textContent = "Converting…";
+      await startJob(data, convertJobUi, `${selectedFile.name.replace(/\.[^.]+$/, "")}.${selectedTargetFormat}`);
+    });
+
+    const batchInput = document.querySelector("#batch-input");
+    const batchBrowse = document.querySelector("#batch-browse");
+    const batchDrop = document.querySelector("#batch-drop");
+    const batchButton = document.querySelector("#batch-convert");
+    const batchStatus = document.querySelector("#batch-status");
+    const batchList = document.querySelector("#batch-list");
+    const batchCount = document.querySelector("#batch-count");
+    const batchJobUi = createJobUi("batch", batchStatus, batchButton, () => {
+      updateBatchEligibility();
+    });
+    batchJobUi.idleLabel = "Convert and download ZIP";
+    batchJobUi.onUpdate = updateBatchJobStatus;
+
+    function clearBatchResult() {
+      batchJobUi.track.hidden = true;
+      batchJobUi.download.hidden = true;
+      batchJobUi.downloadUrl = null;
+    }
+
+    function renderBatchQueue() {
+      batchList.replaceChildren(...batchItems.map((item, index) => {
+        const row = document.createElement("li");
+        row.className = "queue-row";
+
+        const file = document.createElement("div");
+        file.className = "queue-file";
+        const badge = document.createElement("span");
+        badge.className = "queue-file-badge";
+        badge.textContent = item.file.name.split(".").pop().toUpperCase().slice(0, 4);
+        const info = document.createElement("div");
+        info.className = "queue-file-info";
+        const name = document.createElement("div");
+        name.className = "queue-file-name";
+        name.title = item.file.name;
+        name.textContent = item.file.name;
+        const meta = document.createElement("div");
+        meta.className = "queue-file-meta";
+        meta.textContent = humanSize(item.file.size);
+        info.append(name, meta);
+        file.append(badge, info);
+
+        const formats = document.createElement("div");
+        formats.className = "queue-formats";
+        if (item.formats.length) {
+          item.formats.forEach(format => {
+            const pill = makeFormatPill(format, item.target === format, selected => {
+              item.target = selected;
+              item.state = "ready";
+              item.stateText = "Ready";
+              item.progress = 0;
+              item.showProgress = false;
+              clearBatchResult();
+              formats.querySelectorAll(".format-pill").forEach(button => {
+                button.setAttribute("aria-pressed", String(button.dataset.format === selected));
+              });
+              const rowState = row.querySelector(".queue-state");
+              rowState.dataset.state = item.state;
+              rowState.textContent = item.stateText;
+              row.querySelector(".queue-progress").hidden = true;
+              updateBatchEligibility();
+            });
+            pill.disabled = batchLocked || Boolean(item.error);
+            formats.append(pill);
+          });
+        } else {
+          const hint = document.createElement("span");
+          hint.className = "format-empty";
+          hint.textContent = item.error ? "Choose another file" : "Checking formats…";
+          formats.append(hint);
+        }
+
+        const state = document.createElement("span");
+        state.className = "queue-state";
+        state.dataset.state = item.state;
+        state.textContent = item.stateText;
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "queue-remove";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", `Remove ${item.file.name} from the batch`);
+        remove.disabled = batchLocked;
+        remove.addEventListener("click", () => {
+          if (batchLocked) return;
+          batchItems.splice(index, 1);
+          batchItems.forEach(remaining => {
+            remaining.state = "ready";
+            remaining.stateText = "Ready";
+            remaining.progress = 0;
+            remaining.showProgress = false;
+          });
+          clearBatchResult();
+          showBatchStatus("");
+          renderBatchQueue();
+          updateBatchEligibility();
+        });
+
+        const progress = document.createElement("progress");
+        progress.className = "queue-progress";
+        progress.max = 100;
+        progress.value = item.progress;
+        progress.setAttribute("aria-label", `${item.file.name} conversion progress`);
+        progress.hidden = !item.showProgress;
+
+        row.append(file, formats, state, remove, progress);
+        return row;
+      }));
+      batchCount.textContent = batchItems.length
+        ? `${batchItems.length} file${batchItems.length === 1 ? "" : "s"} selected`
+        : "No files selected yet";
+    }
+
+    function updateBatchEligibility() {
+      const totalBytes = batchItems.reduce((total, item) => total + item.file.size, 0);
+      batchInput.disabled = batchLocked;
+      batchBrowse.disabled = batchLocked;
+      batchDrop.setAttribute("aria-disabled", String(batchLocked));
+      batchDrop.classList.toggle("is-disabled", batchLocked);
+      batchButton.disabled = batchLocked
+        || !batchItems.length
+        || totalBytes > maxRequestBytes
+        || batchItems.some(item => item.error || !item.target || !item.formats.length);
+    }
+
+    function updateBatchJobStatus(job) {
+      const count = batchItems.length;
+      const completedRatio = count
+        ? Math.max(0, Math.min(count, ((job.progress - 10) / 80) * count))
+        : 0;
+      const completed = Math.floor(completedRatio);
+      const failedIndex = Math.min(completed, Math.max(0, count - 1));
+      batchItems.forEach((item, index) => {
+        item.showProgress = true;
+        if (job.status === "succeeded") {
+          item.state = "done";
+          item.stateText = "Done";
+          item.progress = 100;
+        } else if (job.status === "failed" && index === failedIndex) {
+          item.state = "error";
+          item.stateText = "Failed";
+          item.progress = 0;
+        } else if (index < failedIndex || (job.status !== "failed" && index < completed)) {
+          item.state = "done";
+          item.stateText = "Done";
+          item.progress = 100;
+        } else if (job.status === "running" && index === completed) {
+          item.state = "converting";
+          item.stateText = "Converting";
+          item.progress = Math.round((completedRatio - completed) * 100);
+        } else if (job.status === "cancelled") {
+          item.state = "queued";
+          item.stateText = "Cancelled";
+          item.progress = 0;
+        } else {
+          item.state = "queued";
+          item.stateText = job.status === "queued" ? "Queued" : "Waiting";
+          item.progress = 0;
+        }
+      });
+      renderBatchQueue();
+    }
+
+    async function setBatchFiles(files) {
+      if (batchLocked) return;
+      const version = ++batchSelectionVersion;
+      const selectedFiles = Array.from(files);
+      batchInput.value = "";
+      clearBatchResult();
+      const isPdfBatch = selectedFiles.length
+        && selectedFiles.every(file => file.name.toLowerCase().endsWith(".pdf"));
+      const limit = isPdfBatch ? 3 : 5;
+      const limitMessage = selectedFiles.length > limit
+        ? `The batch limit is ${limit} files. We kept the first ${limit}.`
+        : "";
+      batchItems = selectedFiles.slice(0, limit).map(file => ({
+        file,
+        formats: [],
+        target: "",
+        state: "queued",
+        stateText: "Checking formats",
+        progress: 0,
+        showProgress: false,
+        error: file.size > maxFileBytes ? "File exceeds the 50 MB limit." : ""
+      }));
+      renderBatchQueue();
+      updateBatchEligibility();
+      showBatchStatus(limitMessage);
+      if (!batchItems.length) return;
+
+      const tooLarge = batchItems.find(item => item.error);
+      if (tooLarge) {
+        tooLarge.state = "error";
+        tooLarge.stateText = "Too large";
+        renderBatchQueue();
+        showBatchStatus(`${tooLarge.file.name} is over the 50 MB per-file limit.`, "error");
+      }
+
+      await Promise.all(batchItems.map(async item => {
+        if (item.error) return;
+        try {
+          const response = await fetch(`/api/formats?filename=${encodeURIComponent(item.file.name)}`);
+          if (version !== batchSelectionVersion) return;
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.detail || `${item.file.name} is unsupported.`);
+          item.formats = data.target_formats;
+          item.target = item.formats[0] || "";
+          if (!item.formats.length) {
+            item.error = "No compatible output formats.";
+            item.state = "error";
+            item.stateText = "Unsupported";
+          } else {
+            item.state = "ready";
+            item.stateText = "Ready";
+          }
+        } catch (error) {
+          if (version !== batchSelectionVersion) return;
+          item.error = error.message;
+          item.state = "error";
+          item.stateText = "Unsupported";
+        }
+        renderBatchQueue();
+        updateBatchEligibility();
+      }));
+
+      if (version !== batchSelectionVersion) return;
+      const totalBytes = batchItems.reduce((total, item) => total + item.file.size, 0);
+      if (totalBytes > maxRequestBytes) {
+        showBatchStatus("The combined upload size is over 100 MB. Remove a file or choose smaller files.", "error");
+      } else if (batchItems.some(item => item.error)) {
+        const firstError = batchItems.find(item => item.error);
+        showBatchStatus(firstError.error, "error");
+      } else if (limitMessage) {
+        showBatchStatus(limitMessage);
+      } else {
+        showBatchStatus("All files are ready to convert.");
+      }
+      updateBatchEligibility();
+    }
+
+    function showBatchStatus(message, kind = "") {
+      batchStatus.textContent = message;
+      batchStatus.className = `status ${kind}`.trim();
+    }
+    batchBrowse.addEventListener("click", () => {
+      if (!batchLocked) batchInput.click();
+    });
+    batchDrop.addEventListener("click", event => {
+      if (!batchLocked && !event.target.closest("button")) batchInput.click();
+    });
+    batchDrop.addEventListener("keydown", event => {
+      if (batchLocked) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        batchInput.click();
+      }
+    });
+    batchInput.addEventListener("change", () => setBatchFiles(batchInput.files));
+    bindDropZone(batchDrop, files => {
+      if (!batchLocked) setBatchFiles(files);
+    });
+    batchButton.addEventListener("click", async () => {
+      if (batchButton.disabled) return;
+      const formData = new FormData();
+      batchItems.forEach(item => {
+        formData.append("files", item.file);
+        formData.append("target_formats", item.target);
+        item.state = "queued";
+        item.stateText = "Queued";
+        item.progress = 0;
+        item.showProgress = true;
+      });
+      batchLocked = true;
+      renderBatchQueue();
+      updateBatchEligibility();
+      formData.append("operation", "batch_convert");
+      batchButton.textContent = "Converting…";
+      const submitted = await startJob(formData, batchJobUi, "converted-files.zip");
+      batchLocked = false;
+      if (!submitted) {
+        batchItems.forEach(item => {
+          item.state = item.error ? "error" : "ready";
+          item.stateText = item.error ? "Unsupported" : "Ready";
+          item.showProgress = false;
+          item.progress = 0;
+        });
+      }
+      renderBatchQueue();
+      updateBatchEligibility();
+    });
+
+    const pdfInput = document.querySelector("#pdf-input");
+    const pdfAction = document.querySelector("#pdf-action");
+    const pdfButton = document.querySelector("#pdf-run");
+    const pdfStatus = document.querySelector("#pdf-status");
+    const pdfJobUi = createJobUi("pdf", pdfStatus, pdfButton, () => {
+      const merge = pdfAction.value === "merge";
+      pdfButton.disabled = merge
+        ? pdfFiles.length < 2 || pdfFiles.length > 20
+        : pdfFiles.length !== 1;
+    });
+    pdfJobUi.idleLabel = "Merge PDFs";
+    const pdfDrop = document.querySelector("#pdf-drop");
+    function updatePdfAction() {
+      const action = pdfAction.value;
+      pdfJobUi.idleLabel = action === "merge" ? "Merge PDFs" : action === "split" ? "Split PDF" : "Compress PDF";
+      const merge = action === "merge";
+      pdfInput.multiple = merge;
+      pdfInput.value = "";
+      pdfFiles = [];
+      renderFiles(document.querySelector("#pdf-list"), pdfFiles);
+      document.querySelector("#pdf-prompt").textContent = merge
+        ? "Choose PDFs to merge"
+        : action === "split" ? "Choose a PDF to split into pages" : "Choose a PDF to compress";
+      document.querySelector("#pdf-help").textContent = merge
+        ? "Select 2–20 PDF files in the order they should appear."
+        : action === "split" ? "Each page will be saved as a separate PDF in a ZIP file." : "Losslessly optimize PDF content and download the result.";
+      document.querySelector("#pdf-browse").textContent = merge ? "Choose PDF files" : "Choose PDF";
+      pdfButton.textContent = merge ? "Merge PDFs" : action === "split" ? "Split PDF" : "Compress PDF";
+      pdfButton.disabled = true;
+      pdfStatus.textContent = "";
+      pdfStatus.className = "status";
+      pdfJobUi.track.hidden = true;
+      pdfJobUi.download.hidden = true;
+    }
+    function setPdfFiles(files) {
+      pdfFiles = Array.from(files);
+      pdfJobUi.track.hidden = true;
+      pdfJobUi.download.hidden = true;
+      renderFiles(document.querySelector("#pdf-list"), pdfFiles);
+      const merge = pdfAction.value === "merge";
+      const validCount = merge ? pdfFiles.length >= 2 && pdfFiles.length <= 20 : pdfFiles.length === 1;
+      const validTypes = pdfFiles.every(file => file.name.toLowerCase().endsWith(".pdf"));
+      const oversizedFile = pdfFiles.find(file => file.size > maxFileBytes);
+      const totalBytes = pdfFiles.reduce((total, file) => total + file.size, 0);
+      const requestTooLarge = totalBytes > maxRequestBytes;
+      pdfButton.disabled = !validCount || !validTypes || Boolean(oversizedFile) || requestTooLarge;
+      if (pdfFiles.length && !validTypes) showPdfStatus("Only PDF files are accepted.", "error");
+      else if (oversizedFile) showPdfStatus(`${oversizedFile.name} is over the 50 MB per-file limit.`, "error");
+      else if (requestTooLarge) showPdfStatus("The combined upload size must be 100 MB or less.", "error");
+      else if (pdfFiles.length && !validCount) showPdfStatus(merge ? "Select between 2 and 20 PDFs." : "Select exactly one PDF.", "error");
+      else showPdfStatus("");
+    }
+    function showPdfStatus(message, kind = "") {
+      pdfStatus.textContent = message;
+      pdfStatus.className = `status ${kind}`.trim();
+    }
+    pdfAction.addEventListener("change", updatePdfAction);
+    document.querySelector("#pdf-browse").addEventListener("click", () => pdfInput.click());
+    pdfDrop.addEventListener("click", event => {
+      if (!event.target.closest("button")) pdfInput.click();
+    });
+    pdfDrop.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        pdfInput.click();
+      }
+    });
+    pdfInput.addEventListener("change", () => setPdfFiles(pdfInput.files));
+    bindDropZone(pdfDrop, files => setPdfFiles(files));
+    pdfButton.addEventListener("click", async () => {
+      const action = pdfAction.value;
+      const formData = new FormData();
+      const isMerge = action === "merge";
+      if (isMerge) {
+        formData.append("operation", "pdf_merge");
+        pdfFiles.forEach(file => formData.append("files", file));
+      } else {
+        formData.append("operation", action === "split" ? "pdf_split" : "pdf_compress");
+        formData.append("file", pdfFiles[0]);
+      }
+      pdfButton.textContent = "Working…";
+      const filename = action === "merge" ? "merged.pdf" : action === "split" ? "split-pages.zip" : "compressed.pdf";
+      pdfAction.disabled = true;
+      await startJob(formData, pdfJobUi, filename);
+      pdfAction.disabled = false;
+    });
+  </script>
+</body>
+</html>
