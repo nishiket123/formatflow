@@ -68,6 +68,17 @@ waitress-serve --host=127.0.0.1 --port=8000 backend.main:app
 
 Keep the temp directory private and on a volume with enough free space. Tune the queue with `FORMATFLOW_MAX_WORKERS` (1–16), `FORMATFLOW_MAX_ACTIVE_JOBS` (at least the worker count, up to 128), and `FORMATFLOW_JOB_RETENTION_SECONDS` (300–86,400). `FORMATFLOW_TEMP_DIR` sets the temporary storage location.
 
+## Google Search indexing
+
+After deploying to a public HTTPS URL, configure these environment variables on the host:
+
+- `FORMATFLOW_PUBLIC_URL`: the canonical public URL, for example `https://formatflow.example` (a trailing slash is optional).
+- `GOOGLE_SITE_VERIFICATION`: the verification token from Google Search Console's HTML tag method.
+
+FormatFlow serves `/robots.txt` and `/sitemap.xml`. The sitemap includes the public homepage; the robots file allows page crawling, excludes API/health routes, and points crawlers to the sitemap. The homepage includes a canonical URL and Google verification tag when configured. Without `FORMATFLOW_PUBLIC_URL`, the sitemap responds with `503` rather than publishing an incorrect host.
+
+In [Google Search Console](https://search.google.com/search-console), add the site as a **URL-prefix property**, copy the token value from the HTML-tag verification option into `GOOGLE_SITE_VERIFICATION`, and redeploy. Complete ownership verification in Search Console, then submit `https://YOUR-DOMAIN/sitemap.xml` under **Sitemaps**. Indexing is controlled by Google and can take time; submitting the sitemap does not guarantee inclusion or ranking.
+
 Do not expose the app directly to the public internet: authentication and distributed queue coordination are intentionally left to the reverse proxy/deployment environment. Multiple processes or instances do not share job state.
 
 Wasmer's WASIX Python build cannot currently deploy FormatFlow: its `wasix_wasm32` package target has no compatible PyMuPDF wheel, which is required by the PDF features. Use a deployment host that runs standard Linux Docker containers and build with the Dockerfile in this directory. For a standard Linux source deployment instead, set the project root to `formatflow`, install with `python -m pip install -r requirements.txt`, and start with `waitress-serve --listen=0.0.0.0:$PORT backend.main:app`; this still requires LibreOffice for DOCX-to-PDF conversion.

@@ -37,6 +37,7 @@ class FormatFlowApiTests(unittest.TestCase):
         try:
             self.assertEqual(page.status_code, 200)
             self.assertIn(b"One workspace.", page.data)
+            self.assertIn(b'name="robots" content="index, follow"', page.data)
         finally:
             page.close()
 
@@ -48,6 +49,40 @@ class FormatFlowApiTests(unittest.TestCase):
         ready = self.client.get("/health/ready")
         self.assertEqual(ready.status_code, 200)
         self.assertEqual(ready.json["status"], "ready")
+
+    def test_search_engine_routes_use_configured_public_url(self):
+        with (
+            patch.object(main, "PUBLIC_SITE_URL", "https://formatflow.example"),
+            patch.object(main, "GOOGLE_SITE_VERIFICATION", "verification-token"),
+        ):
+            page = self.client.get("/")
+            self.assertIn(
+                b'<link rel="canonical" href="https://formatflow.example/">',
+                page.data,
+            )
+            self.assertIn(
+                b'<meta name="google-site-verification" content="verification-token">',
+                page.data,
+            )
+
+            robots = self.client.get("/robots.txt")
+            self.assertEqual(robots.status_code, 200)
+            self.assertIn(b"Disallow: /api/", robots.data)
+            self.assertIn(
+                b"Sitemap: https://formatflow.example/sitemap.xml",
+                robots.data,
+            )
+
+            sitemap = self.client.get("/sitemap.xml")
+            self.assertEqual(sitemap.status_code, 200)
+            self.assertEqual(sitemap.mimetype, "application/xml")
+            self.assertIn(b"<loc>https://formatflow.example/</loc>", sitemap.data)
+
+    def test_sitemap_requires_a_configured_public_site_url(self):
+        with patch.object(main, "PUBLIC_SITE_URL", ""):
+            response = self.client.get("/sitemap.xml")
+        self.assertEqual(response.status_code, 503)
+        self.assertIn(b"FORMATFLOW_PUBLIC_URL", response.data)
 
     def test_formats_and_unsupported_file_errors(self):
         formats = self.client.get("/api/formats?filename=records.csv")

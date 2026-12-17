@@ -7,11 +7,14 @@ import threading
 import time
 import uuid
 import zipfile
+from html import escape as escape_html
 from pathlib import Path
+from urllib.parse import urlsplit
 from xml.etree.ElementTree import ParseError
+from xml.sax.saxutils import escape as escape_xml
 
 from docx.opc.exceptions import PackageNotFoundError
-from flask import Flask, g, jsonify, request, send_file
+from flask import Flask, Response, g, jsonify, make_response, request, send_file
 from openpyxl.utils.exceptions import InvalidFileException
 from PIL import Image, UnidentifiedImageError
 import pymupdf
@@ -88,6 +91,17 @@ MAX_ACTIVE_JOBS = _environment_integer(
     128,
 )
 JOB_RETENTION_SECONDS = _environment_integer("FORMATFLOW_JOB_RETENTION_SECONDS", 60 * 60, 300, 86400)
+PUBLIC_SITE_URL = os.environ.get("FORMATFLOW_PUBLIC_URL", "").strip().rstrip("/")
+GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
+if PUBLIC_SITE_URL:
+    parsed_public_site_url = urlsplit(PUBLIC_SITE_URL)
+    if (
+        parsed_public_site_url.scheme not in {"http", "https"}
+        or not parsed_public_site_url.netloc
+        or parsed_public_site_url.query
+        or parsed_public_site_url.fragment
+    ):
+        raise RuntimeError("FORMATFLOW_PUBLIC_URL must be an absolute HTTP(S) URL without a query or fragment.")
 CONVERSION_SLOTS = threading.BoundedSemaphore(MAX_WORKERS)
 JOB_MANAGER = JobManager(
     max_workers=MAX_WORKERS,
@@ -190,9 +204,52 @@ def handle_unexpected_error(error: Exception):
 
 @app.get("/")
 def home():
-    response = send_file(FRONTEND_FILE, mimetype="text/html")
+    page = FRONTEND_FILE.read_text(encoding="utf-8")
+    seo_tags = ""
+    if PUBLIC_SITE_URL:
+        canonical_url = escape_html(f"{PUBLIC_SITE_URL}/", quote=True)
+        seo_tags = (
+            f'<link rel="canonical" href="{canonical_url}">\n'
+            f'<meta property="og:url" content="{canonical_url}">'
+        )
+    if GOOGLE_SITE_VERIFICATION:
+        verification = escape_html(GOOGLE_SITE_VERIFICATION, quote=True)
+        seo_tags += f'\n<meta name="google-site-verification" content="{verification}">'
+    response = make_response(page.replace("<!--FORMATFLOW_SEO-->", seo_tags))
+    response.mimetype = "text/html"
     response.headers["Cache-Control"] = "no-store"
     return response
+
+
+@app.get("/robots.txt")
+def robots_txt():
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /api/",
+        "Disallow: /health/",
+    ]
+    if PUBLIC_SITE_URL:
+        lines.append(f"Sitemap: {PUBLIC_SITE_URL}/sitemap.xml")
+    return Response("\n".join(lines) + "\n", mimetype="text/plain")
+
+
+@app.get("/sitemap.xml")
+def sitemap_xml():
+    if not PUBLIC_SITE_URL:
+        return Response(
+            "Set FORMATFLOW_PUBLIC_URL to your public HTTPS site URL to enable the sitemap.\n",
+            status=503,
+            mimetype="text/plain",
+        )
+    homepage_url = escape_xml(f"{PUBLIC_SITE_URL}/")
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"<url><loc>{homepage_url}</loc></url>"
+        "</urlset>"
+    )
+    return Response(sitemap, mimetype="application/xml")
 
 
 @app.get("/health/live")
