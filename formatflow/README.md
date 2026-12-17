@@ -70,7 +70,7 @@ Keep the temp directory private and on a volume with enough free space. Tune the
 
 Do not expose the app directly to the public internet: authentication and distributed queue coordination are intentionally left to the reverse proxy/deployment environment. Multiple processes or instances do not share job state.
 
-For Wasmer, set the app/root directory to `formatflow` (the folder containing this README and `backend/`). Use `python -m pip install -r requirements.txt` as the install command and `waitress-serve --listen=0.0.0.0:8080 backend.main:app` as the start command, adjusting the port if Wasmer specifies another one. The build copies this folder's contents into `/app`, so do not prefix the start command with `cd formatflow`. Deploy from a fresh build so dependencies are installed; start the app as `backend.main:app`, not as a Python file, because it uses package-relative imports.
+Wasmer's WASIX Python build cannot currently deploy FormatFlow: its `wasix_wasm32` package target has no compatible PyMuPDF wheel, which is required by the PDF features. Use a deployment host that runs standard Linux Docker containers and build with the Dockerfile in this directory. For a standard Linux source deployment instead, set the project root to `formatflow`, install with `python -m pip install -r requirements.txt`, and start with `waitress-serve --listen=0.0.0.0:$PORT backend.main:app`; this still requires LibreOffice for DOCX-to-PDF conversion.
 
 ## Docker deployment
 
