@@ -70,6 +70,8 @@ Keep the temp directory private and on a volume with enough free space. Tune the
 
 Do not expose the app directly to the public internet: authentication and distributed queue coordination are intentionally left to the reverse proxy/deployment environment. Multiple processes or instances do not share job state.
 
+If the Git repository root contains FormatFlow in a `formatflow/` subdirectory, the repository-root `requirements.txt` forwards to the app dependencies. For Wasmer source deployments from that repository root, use `python -m pip install -r requirements.txt` as the install command and `cd formatflow && waitress-serve --listen=0.0.0.0:$PORT backend.main:app` as the start command. Deploy from a fresh build so the dependencies are installed; do not launch `backend/main.py` as a script because it uses package-relative imports.
+
 ## Docker deployment
 
 From the `formatflow` directory, build and run the container:
