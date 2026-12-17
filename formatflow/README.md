@@ -77,7 +77,7 @@ After deploying to a public HTTPS URL, configure these environment variables on 
 
 FormatFlow serves `/robots.txt` and `/sitemap.xml`. The sitemap includes the public homepage; the robots file allows page crawling, excludes API/health routes, and points crawlers to the sitemap. The homepage includes a canonical URL and Google verification tag when configured. Without `FORMATFLOW_PUBLIC_URL`, the sitemap responds with `503` rather than publishing an incorrect host.
 
-In [Google Search Console](https://search.google.com/search-console), add the site as a **URL-prefix property**, copy the token value from the HTML-tag verification option into `GOOGLE_SITE_VERIFICATION`, and redeploy. Complete ownership verification in Search Console, then submit `https://YOUR-DOMAIN/sitemap.xml` under **Sitemaps**. Indexing is controlled by Google and can take time; submitting the sitemap does not guarantee inclusion or ranking.
+In [Google Search Console](https://search.google.com/search-console), add the site as a **URL-prefix property**. For HTML-tag verification, copy the token value into `GOOGLE_SITE_VERIFICATION` and redeploy. The provided HTML-file verification is also served at `/googleb0606aacb1a6286c.html`; deploy the app and verify that property in Search Console. Once verified, submit `https://YOUR-DOMAIN/sitemap.xml` under **Sitemaps**. Indexing is controlled by Google and can take time; submitting the sitemap does not guarantee inclusion or ranking.
 
 Do not expose the app directly to the public internet: authentication and distributed queue coordination are intentionally left to the reverse proxy/deployment environment. Multiple processes or instances do not share job state.
 

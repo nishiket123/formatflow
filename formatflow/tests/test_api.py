@@ -78,6 +78,14 @@ class FormatFlowApiTests(unittest.TestCase):
             self.assertEqual(sitemap.mimetype, "application/xml")
             self.assertIn(b"<loc>https://formatflow.example/</loc>", sitemap.data)
 
+    def test_google_site_verification_file(self):
+        response = self.client.get("/googleb0606aacb1a6286c.html")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_data(as_text=True),
+            "google-site-verification: googleb0606aacb1a6286c.html",
+        )
+
     def test_sitemap_requires_a_configured_public_site_url(self):
         with patch.object(main, "PUBLIC_SITE_URL", ""):
             response = self.client.get("/sitemap.xml")

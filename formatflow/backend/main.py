@@ -221,6 +221,14 @@ def home():
     return response
 
 
+@app.get("/googleb0606aacb1a6286c.html")
+def google_site_verification_file():
+    return Response(
+        "google-site-verification: googleb0606aacb1a6286c.html",
+        mimetype="text/html",
+    )
+
+
 @app.get("/robots.txt")
 def robots_txt():
     lines = [
