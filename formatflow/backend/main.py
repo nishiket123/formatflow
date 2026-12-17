@@ -72,6 +72,7 @@ def _environment_integer(name: str, default: int, minimum: int, maximum: int) ->
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_FILE = ROOT_DIR / "frontend" / "index.html"
+FAVICON_FILE = ROOT_DIR / "frontend" / "favicon.svg"
 GOOGLE_VERIFICATION_FILE = ROOT_DIR / "googleb0606aacb1a6286c.html"
 UPLOAD_ROOT = Path(
     os.environ.get("FORMATFLOW_TEMP_DIR")
@@ -226,6 +227,11 @@ def home():
 def google_site_verification_file():
     verification_text = GOOGLE_VERIFICATION_FILE.read_text(encoding="utf-8").rstrip("\r\n")
     return Response(verification_text, mimetype="text/html")
+
+
+@app.get("/favicon.svg")
+def favicon():
+    return Response(FAVICON_FILE.read_text(encoding="utf-8"), mimetype="image/svg+xml")
 
 
 @app.get("/robots.txt")

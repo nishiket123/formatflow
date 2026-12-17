@@ -86,6 +86,12 @@ class FormatFlowApiTests(unittest.TestCase):
             "google-site-verification: googleb0606aacb1a6286c.html",
         )
 
+    def test_favicon_is_served_as_svg(self):
+        response = self.client.get("/favicon.svg")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, "image/svg+xml")
+        self.assertIn(b"<svg", response.data)
+
     def test_sitemap_requires_a_configured_public_site_url(self):
         with patch.object(main, "PUBLIC_SITE_URL", ""):
             response = self.client.get("/sitemap.xml")
